@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sahi Bolo</title>
+<meta name="theme-color" content="#2f3fb5">
+<meta name="description" content="Practise English pronunciation. Type in Hinglish or English, speak, and see which words to fix.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: mobile-first single column. Indigo accent, green/amber/red only for word results.
+   Layout: top bar, three tabs (Practice, Progress, Profiles), one bottom sheet for word help and settings. */
+:root {
+  --bg: #f2f4fa; --card: #ffffff; --ink: #161d3a; --muted: #5d6585; --line: #dfe3f0;
+  --accent: #2f3fb5; --accent-ink: #ffffff; --accent-soft: #e6e9fb;
+  --ok: #17803f; --ok-bg: #dff3e6; --near: #8a5a00; --near-bg: #fbecc6; --bad: #b3261e; --bad-bg: #fbe0dd;
+  --face: #efc9b4; --mouthbg: #7d2f3c; --tongue: #e8808d; --lip: #d9788a; --teeth: #ffffff;
+  --display: "Baloo 2", "Hind", system-ui, sans-serif; --body: "Hind", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --shadow: 0 1px 2px rgba(22,29,58,.06), 0 6px 20px rgba(22,29,58,.06);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1326; --card: #181e3a; --ink: #eceffc; --muted: #9aa3c7; --line: #2a3158;
+    --accent: #8d9bff; --accent-ink: #0f1326; --accent-soft: #252d5c;
+    --ok: #6fdc98; --ok-bg: #143a25; --near: #f2c75c; --near-bg: #3b2f0d; --bad: #ff8f87; --bad-bg: #4a1a17;
+    --face: #8a5f50; --mouthbg: #4a1a25; --tongue: #d9707e; --lip: #c9667a; --teeth: #f4f4f4;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1326; --card: #181e3a; --ink: #eceffc; --muted: #9aa3c7; --line: #2a3158;
+  --accent: #8d9bff; --accent-ink: #0f1326; --accent-soft: #252d5c;
+  --ok: #6fdc98; --ok-bg: #143a25; --near: #f2c75c; --near-bg: #3b2f0d; --bad: #ff8f87; --bad-bg: #4a1a17;
+  --face: #8a5f50; --mouthbg: #4a1a25; --tongue: #d9707e; --lip: #c9667a; --teeth: #f4f4f4;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme: dark;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 17px/1.45 var(--body); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.hidden { display: none !important; }
+#app { max-width: 560px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+
+/* top bar */
+.top { display: flex; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top)) 16px 8px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
+.brand { font: 700 24px/1 var(--display); letter-spacing: .2px; flex: 1; color: var(--accent); }
+.brand small { display: block; font: 500 12px/1.2 var(--body); color: var(--muted); letter-spacing: 0; margin-top: 2px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px 4px 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; }
+.av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 18px/1 var(--display); flex: none; }
+.av.lg { width: 52px; height: 52px; font-size: 24px; }
+
+main { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+h2 { font: 700 20px/1.2 var(--display); margin: 0; }
+.label { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+textarea, input[type=text], input[type=password] { width: 100%; border: 1.5px solid var(--line); background: var(--bg); border-radius: 12px; padding: 12px 14px; resize: vertical; min-height: 48px; }
+textarea { font-size: 19px; line-height: 1.4; min-height: 84px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { min-height: 48px; padding: 0 18px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; }
+.btn.danger { color: var(--bad); border-color: var(--bad); }
+.btn.sm { min-height: 40px; padding: 0 14px; font-size: 15px; }
+.btn:disabled { opacity: .55; cursor: default; }
+.notice { padding: 10px 12px; border-radius: 12px; background: var(--near-bg); color: var(--near); font-size: 15px; }
+.notice.err { background: var(--bad-bg); color: var(--bad); }
+
+/* sentence as word chips */
+.sentence { display: flex; flex-wrap: wrap; gap: 8px 6px; }
+.w { border: 2px solid var(--line); background: var(--bg); border-radius: 12px; padding: 6px 12px; min-height: 44px; font: 600 22px/1.2 var(--display); }
+.w.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.w.close { background: var(--near-bg); border-color: var(--near); color: var(--near); }
+.w.wrong, .w.missed { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.w.missed { border-style: dashed; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+/* mic */
+.mic-zone { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0 2px; }
+.mic { width: 88px; height: 88px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(47,63,181,.35); position: relative; }
+.mic.on { background: var(--bad); color: #fff; animation: pulse 1.3s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(179,38,30,.5); } 70% { box-shadow: 0 0 0 22px rgba(179,38,30,0); } 100% { box-shadow: 0 0 0 0 rgba(179,38,30,0); } }
+@media (prefers-reduced-motion: reduce) { .mic.on { animation: none; } * { transition: none !important; } }
+.live { min-height: 26px; text-align: center; color: var(--muted); font-style: italic; }
+
+/* report */
+.score { display: flex; align-items: center; gap: 16px; }
+.ring { width: 84px; height: 84px; flex: none; }
+.ring text { font: 700 26px var(--display); fill: var(--ink); }
+.issue { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.issue .t { flex: 1; min-width: 0; }
+.issue b { font: 700 20px var(--display); }
+.badge { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.badge.close { background: var(--near-bg); color: var(--near); }
+.badge.wrong, .badge.missed { background: var(--bad-bg); color: var(--bad); }
+
+/* recent */
+.recent { display: flex; flex-direction: column; }
+.recent button { text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 12px 0; min-height: 52px; }
+.recent button:first-child { border-top: 0; }
+
+/* tabs */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); z-index: 6; }
+.tabs .in { display: flex; width: 100%; max-width: 560px; }
+.tab { flex: 1; min-height: 64px; border: 0; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.tab[aria-selected="true"] { color: var(--accent); }
+.tab svg { width: 24px; height: 24px; }
+
+/* progress */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { background: var(--bg); border-radius: 14px; padding: 12px; text-align: center; }
+.stat b { display: block; font: 700 28px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--muted); }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 130px; padding-top: 18px; border-bottom: 1px solid var(--line); }
+.bar { flex: 1; min-width: 0; border-radius: 6px 6px 0 0; position: relative; }
+.bar span { position: absolute; top: -17px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar.good { background: var(--ok); } .bar.mid { background: var(--near); } .bar.low { background: var(--bad); }
+.tw { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); background: none; border-left: 0; border-right: 0; border-bottom: 0; width: 100%; text-align: left; min-height: 52px; }
+.tw b { font: 700 20px var(--display); flex: 1; }
+
+/* profiles */
+.prof { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); width: 100%; text-align: left; min-height: 72px; }
+.prof[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.prof .t { flex: 1; min-width: 0; }
+.prof b { font: 700 20px var(--display); display: block; }
+
+/* sheet */
+.scrim { position: fixed; inset: 0; background: rgba(8,10,24,.5); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--card); width: 100%; max-width: 560px; max-height: 92%; overflow-y: auto; border-radius: 22px 22px 0 0; padding: 8px 18px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 4px auto 0; flex: none; }
+.sheet-head { display: flex; align-items: flex-start; gap: 10px; }
+.big { font: 700 36px/1.1 var(--display); }
+.ipa { font-size: 20px; color: var(--muted); letter-spacing: .5px; }
+.syl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.syl span { padding: 6px 12px; border-radius: 10px; background: var(--bg); font: 600 22px var(--display); border: 2px solid transparent; }
+.syl span.str { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.sounds { display: flex; flex-wrap: wrap; gap: 8px; }
+.snd { min-width: 52px; min-height: 52px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg); font: 600 24px var(--display); padding: 0 12px; }
+.snd[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.mouth { width: 100%; max-width: 360px; align-self: center; background: var(--bg); border-radius: 16px; border: 1px solid var(--line); }
+.mouth svg { display: block; width: 100%; height: auto; }
+.m-cav { fill: var(--mouthbg); } .m-face { fill: var(--face); } .m-tongue { fill: var(--tongue); stroke: rgba(0,0,0,.18); stroke-width: 1; }
+.m-lip { fill: var(--lip); } .m-teeth { fill: var(--teeth); stroke: rgba(0,0,0,.2); stroke-width: .8; }
+.m-hit { fill: #ffd23f; stroke: #7a5a00; stroke-width: 1.5; }
+.m-air { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 5 5; stroke-linecap: round; }
+.m-voice { fill: none; stroke: #ffd23f; stroke-width: 2.5; stroke-linecap: round; }
+.m-txt { font: 600 9px var(--body); fill: var(--muted); }
+.how { padding: 12px 14px; border-radius: 12px; background: var(--bg); }
+.how b { font-family: var(--display); font-size: 18px; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.tags span { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.result { padding: 12px 14px; border-radius: 12px; font-weight: 500; }
+.result.perfect { background: var(--ok-bg); color: var(--ok); }
+.result.almost { background: var(--near-bg); color: var(--near); }
+.result.wrong { background: var(--bad-bg); color: var(--bad); }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: sp .8s linear infinite; display: inline-block; vertical-align: -3px; margin-right: 8px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.wave { display: inline-flex; gap: 3px; align-items: center; height: 18px; }
+.wave i { width: 3px; background: currentColor; border-radius: 2px; height: 6px; animation: wv .9s ease-in-out infinite; }
+.wave i:nth-child(2) { animation-delay: .15s; } .wave i:nth-child(3) { animation-delay: .3s; } .wave i:nth-child(4) { animation-delay: .45s; }
+@keyframes wv { 0%,100% { height: 5px; } 50% { height: 18px; } }
+@media (prefers-reduced-motion: reduce) { .wave i, .spin { animation: none; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">Sahi Bolo<small>Speak English with confidence</small></div>
+    <button class="chip" id="whoBtn" aria-label="Switch profile"></button>
+    <button class="icon-btn" id="setBtn" aria-label="Settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <!-- PRACTICE -->
+    <section id="v-practice" class="view" aria-label="Practice">
+      <div id="unsupported" class="notice err hidden">Voice checking needs Chrome on Android or desktop. You can still type and listen to sentences here.</div>
+      <div class="card">
+        <label class="label" for="src">Type in Hinglish or English</label>
+        <textarea id="src" rows="3" placeholder="e.g. Mujhe kal office jaana hai" autocapitalize="sentences" spellcheck="false"></textarea>
+        <div class="row">
+          <button class="btn primary" id="goBtn">Translate to English</button>
+          <button class="btn ghost sm" id="clearBtn">Clear</button>
+        </div>
+        <div id="note" class="notice hidden" role="status"></div>
+      </div>
+
+      <div id="practice" class="card hidden" style="margin-top:14px">
+        <div class="label">Say this in English</div>
+        <div id="sentence" class="sentence" role="list"></div>
+        <div class="legend" id="legend" hidden>
+          <span><i style="background:var(--ok)"></i>Correct</span><span><i style="background:var(--near)"></i>Almost</span><span><i style="background:var(--bad)"></i>Needs work</span><span>Tap a word for help</span>
+        </div>
+        <div class="row">
+          <button class="btn sm" id="listenBtn">Listen</button>
+          <button class="btn sm" id="slowBtn">Listen slowly</button>
+          <button class="btn sm ghost" id="editBtn">Edit</button>
+        </div>
+        <div class="mic-zone">
+          <button class="mic" id="mic" aria-label="Start speaking">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
+          </button>
+          <div id="micStatus" class="small muted">Tap the mic and say the whole sentence</div>
+          <div id="live" class="live" aria-live="polite"></div>
+        </div>
+        <div id="report"></div>
+      </div>
+
+      <div id="recentCard" class="card hidden" style="margin-top:14px">
+        <div class="label">Recent phrases</div>
+        <div id="recent" class="recent"></div>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="v-progress" class="view hidden" aria-label="Progress"></section>
+
+    <!-- PROFILES -->
+    <section id="v-profiles" class="view hidden" aria-label="Profiles"></section>
+  </main>
+
+  <nav class="tabs" aria-label="Main">
+    <div class="in" role="tablist">
+      <button class="tab" role="tab" data-v="practice" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>Practice</button>
+      <button class="tab" role="tab" data-v="progress" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</button>
+      <button class="tab" role="tab" data-v="profiles" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6"/></svg>Profiles</button>
+    </div>
+  </nav>
+</div>
+
+<div id="scrim" class="scrim hidden" role="dialog" aria-modal="true" aria-label="Details">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+'use strict';
+/* ---------- text utils ---------- */
+const NUM_WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const HOMO = [['to','too','two'],['for','four','fore'],['there','their',"they're"],['no','know'],['write','right'],['by','buy','bye'],['see','sea'],['would','wood'],['one','won'],['hear','here'],['whether','weather'],['our','hour'],['its',"it's"],['your',"you're"],['ok','okay'],['week','weak'],['wait','weight'],['made','maid'],['meet','meat'],['son','sun'],['sale','sail'],['tail','tale'],['wear','where'],['which','witch'],['new','knew'],['in','inn'],['eight','ate'],['be','bee'],['red','read'],['pray','prey'],['peace','piece'],['plain','plane'],['road','rode'],['through','threw'],['hi','high'],['whole','hole']];
+const HOMO_MAP = {};
+HOMO.forEach(g => g.forEach(w => { if (!(w in HOMO_MAP)) HOMO_MAP[w] = g[0]; }));
+
+function norm(s) {
+  return (s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9'\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function toks(s) {
+  const n = norm(s);
+  return n ? n.split(' ').map(t => t.replace(/^'+|'+$/g, '')).filter(Boolean) : [];
+}
+function canon(w) {
+  if (/^\d+$/.test(w) && +w <= 20) w = NUM_WORDS[+w];
+  return Object.prototype.hasOwnProperty.call(HOMO_MAP, w) ? HOMO_MAP[w] : w;
+}
+function lev(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+function sim(a, b) { const L = Math.max(a.length, b.length); return L ? 1 - lev(a, b) / L : 1; }
+
+/* ---------- alignment: target words vs heard words ---------- */
+// status: ok | close | wrong | missed
+function align(T, H) {
+  const n = T.length, m = H.length;
+  const cost = (a, b) => { if (a === b) return 0; const s = sim(a, b); return s >= 0.5 ? (1 - s) + 0.15 : 1.2; };
+  const D = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = 1; i <= n; i++) D[i][0] = i;
+  for (let j = 1; j <= m; j++) D[0][j] = j;
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+    D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + cost(T[i - 1], H[j - 1]));
+  }
+  const res = T.map(w => ({ w, status: 'missed', heard: null }));
+  const extras = [];
+  let i = n, j = m;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && Math.abs(D[i][j] - (D[i - 1][j - 1] + cost(T[i - 1], H[j - 1]))) < 1e-9) {
+      const a = T[i - 1], b = H[j - 1];
+      if (a === b) res[i - 1] = { w: a, status: 'ok', heard: b };
+      else res[i - 1] = { w: a, status: sim(a, b) >= 0.7 ? 'close' : 'wrong', heard: b };
+      i--; j--;
+    } else if (i > 0 && Math.abs(D[i][j] - (D[i - 1][j] + 1)) < 1e-9) {
+      res[i - 1] = { w: T[i - 1], status: 'missed', heard: null }; i--;
+    } else { extras.unshift(H[j - 1]); j--; }
+  }
+  return { res, extras };
+}
+
+// alts: [{t, c}] best first. Display words come from the original target text.
+function checkSentence(targetText, alts) {
+  const disp = norm(targetText).split(' ').filter(Boolean).map(t => t.replace(/^'+|'+$/g, '')).filter(Boolean);
+  const T = disp.map(canon);
+  const prim = align(T, toks(alts[0].t).map(canon));
+  const res = prim.res.map((r, i) => ({ ...r, w: disp[i] }));
+  for (let k = 1; k < alts.length; k++) {
+    const a = align(T, toks(alts[k].t).map(canon)).res;
+    a.forEach((r, i) => { if (r.status === 'ok' && (res[i].status === 'wrong' || res[i].status === 'missed')) { res[i].status = 'close'; res[i].alt = true; } });
+  }
+  return { words: res, extras: prim.extras, score: scoreOf(res), heard: alts[0].t, conf: alts[0].c };
+}
+function scoreOf(words) {
+  if (!words.length) return 0;
+  const s = words.reduce((a, w) => a + (w.status === 'ok' ? 1 : w.status === 'close' ? 0.5 : 0), 0);
+  return Math.round(100 * s / words.length);
+}
+// single word drill: returns perfect | almost | wrong
+function checkWord(target, alts) {
+  const tw = canon(norm(target));
+  const has = a => toks(a.t).map(canon).includes(tw);
+  if (alts[0] && has(alts[0])) return { status: 'perfect', heard: alts[0].t };
+  if (alts.some(has)) return { status: 'almost', heard: alts[0].t };
+  return { status: 'wrong', heard: alts[0] ? alts[0].t : '' };
+}
+
+/* ---------- syllables (spelling-based fallback) ---------- */
+function syllables(word) {
+  const w = (word || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (w.length <= 3) return [w];
+  const parts = w.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy](?=[^aeiouy]+[aeiouy])|[^aeiouy]*$)?/g) || [w];
+  if (parts.length > 1) {
+    const last = parts[parts.length - 1];
+    if (/[^aeiouy]le$/.test(w)) {
+      if (last === 'le') {
+        const prev = parts[parts.length - 2];
+        if (/[^aeiouy]$/.test(prev) && prev.length > 1) { parts[parts.length - 2] = prev.slice(0, -1); parts[parts.length - 1] = prev.slice(-1) + 'le'; }
+      }
+    } else if (/^[^aeiouy]+e$/.test(last)) {
+      parts.pop(); parts[parts.length - 1] += last;
+    }
+  }
+  return parts;
+}
+
+/* ---------- IPA -> mouth steps ---------- */
+const IPA_NORM = { 'ɡ': 'g', 'ɹ': 'r', 'ɫ': 'l', 'ɾ': 't', 'ɐ': 'ʌ', 'ɚ': 'ɜ', 'ɝ': 'ɜ', 'ɵ': 'ə', 'ɛ': 'e', 'ɑ': 'a', 'ɘ': 'ə', 'ɨ': 'ɪ', 'ᵻ': 'ɪ', 'ɐ̯': 'ʌ', 'ɔ̃': 'ɔ', 'ɜ': 'ɜ', 'ʧ': 'tʃ', 'ʤ': 'dʒ', 'ɒ': 'ɒ' };
+const MULTI = ['tʃ', 'dʒ', 'eɪ', 'aɪ', 'ɔɪ', 'aʊ', 'oʊ', 'əʊ', 'ɪə', 'eə', 'ɛə', 'ʊə'];
+const DIPH = { 'eɪ': ['e', 'ɪ'], 'aɪ': ['a', 'ɪ'], 'ɔɪ': ['ɔ', 'ɪ'], 'aʊ': ['a', 'ʊ'], 'oʊ': ['o', 'ʊ'], 'əʊ': ['o', 'ʊ'], 'ɪə': ['ɪ', 'ə'], 'eə': ['e', 'ə'], 'ɛə': ['e', 'ə'], 'ʊə': ['ʊ', 'ə'], 'tʃ': ['t', 'ʃ'], 'dʒ': ['d', 'ʒ'] };
+const VOWEL_KEYS = new Set(['i', 'ɪ', 'e', 'æ', 'a', 'ɒ', 'ɔ', 'o', 'ʊ', 'u', 'ʌ', 'ə', 'ɜ']);
+
+function parseIPA(ipa) {
+  let s = (ipa || '').replace(/[\/\[\]()]/g, '').replace(/[̀-ͯʰʲʷˈˌ]/g, m => (m === 'ˈ' || m === 'ˌ') ? m : '');
+  const tokens = []; let nuclei = 0, stressIndex = null;
+  for (let i = 0; i < s.length;) {
+    const ch = s[i];
+    if (ch === 'ˈ') { if (stressIndex === null) stressIndex = nuclei; i++; continue; }
+    if (ch === 'ˌ' || ch === '.' || ch === ' ' || ch === 'ʔ' || ch === '‿') { i++; continue; }
+    let sym;
+    if (s[i + 1] === '͡' && s[i + 2]) { sym = s[i] + s[i + 2]; i += 3; }
+    else if (MULTI.includes(s.substr(i, 2))) { sym = s.substr(i, 2); i += 2; }
+    else { sym = ch; i++; if (s[i] === 'ː') { sym += 'ː'; i++; } }
+    const long = sym.endsWith('ː');
+    let base = long ? sym.slice(0, -1) : sym;
+    if (IPA_NORM[base]) base = IPA_NORM[base];
+    const steps = DIPH[base] || [base];
+    const isV = steps.some(k => VOWEL_KEYS.has(k));
+    tokens.push({ sym: sym, key: base, steps, vowel: isV, long });
+    if (isV) nuclei++;
+  }
+  return { tokens, stressIndex };
+}
+
+/* ---------- viseme table ---------- */
+// j jaw 0..1, l lip rounding 0..1, tf tongue front 0..1, th tongue height 0..1
+const PH = {
+  'i': { n: 'ee', ex: 'see', j: .1, l: 0, tf: .9, th: .95, lips: 'spread', how: 'Smile a little. Tongue high and forward, close to the roof of the mouth.' },
+  'ɪ': { n: 'short i', ex: 'sit', j: .2, l: 0, tf: .8, th: .8, lips: 'spread', how: 'Relaxed and short. Tongue a bit lower than in "ee". Do not stretch it into "ee".' },
+  'e': { n: 'e', ex: 'bed', j: .35, l: 0, tf: .8, th: .6, lips: 'spread', how: 'Mouth half open, tongue forward. Keep it pure and short.' },
+  'æ': { n: 'a (cat)', ex: 'cat', j: .7, l: 0, tf: .8, th: .15, lips: 'open', how: 'Open the jaw wide, tongue low and forward. Do not shrink it to "e".' },
+  'a': { n: 'aa', ex: 'father', j: .8, l: 0, tf: .5, th: .08, lips: 'open', how: 'Open wide, tongue flat and low. Same sound as Hindi "aa".' },
+  'ɒ': { n: 'o (hot)', ex: 'hot', j: .6, l: .4, tf: .2, th: .2, lips: 'round', how: 'Jaw open, lips slightly rounded, tongue low and back.' },
+  'ɔ': { n: 'aw', ex: 'law', j: .45, l: .7, tf: .15, th: .45, lips: 'round', how: 'Round the lips, tongue pulled back, mid height.' },
+  'o': { n: 'o', ex: 'go', j: .4, l: .8, tf: .2, th: .5, lips: 'round', how: 'Round lips, then glide toward "oo". Do not keep it flat like Hindi "o".' },
+  'ʊ': { n: 'short oo', ex: 'put', j: .25, l: .7, tf: .25, th: .75, lips: 'round', how: 'Lips rounded loosely, sound short. Not the long "oo" of food.' },
+  'u': { n: 'oo', ex: 'food', j: .15, l: .95, tf: .2, th: .9, lips: 'round', how: 'Lips tightly rounded, tongue high at the back.' },
+  'ʌ': { n: 'u (cup)', ex: 'cup', j: .5, l: 0, tf: .45, th: .3, lips: 'open', how: 'Mouth half open, tongue in the middle, short and relaxed.' },
+  'ə': { n: 'schwa', ex: 'about', j: .35, l: 0, tf: .45, th: .4, lips: 'open', how: 'The laziest sound. Mouth relaxed, say it quickly and weakly.' },
+  'ɜ': { n: 'er', ex: 'bird', j: .35, l: 0, tf: .45, th: .45, lips: 'open', how: 'Tongue in the middle, lips relaxed. Hold it a little longer.' },
+  'p': { n: 'p', ex: 'pen', cons: 1, j: .05, tf: .5, th: .3, lips: 'closed', voiced: 0, how: 'Press both lips together, then release a puff of air. Hold your palm in front: you should feel air.' },
+  'b': { n: 'b', ex: 'bat', cons: 1, j: .05, tf: .5, th: .3, lips: 'closed', voiced: 1, how: 'Same lip position as "p", but switch your voice on.' },
+  'm': { n: 'm', ex: 'man', cons: 1, j: .05, tf: .5, th: .3, lips: 'closed', voiced: 1, nasal: 1, how: 'Lips closed, voice on, air flows through the nose.' },
+  'f': { n: 'f', ex: 'fan', cons: 1, j: .15, tf: .5, th: .3, lips: 'teeth', voiced: 0, how: 'Upper teeth touch the lower lip. Blow air through the gap, no voice.' },
+  'v': { n: 'v', ex: 'van', cons: 1, j: .15, tf: .5, th: .3, lips: 'teeth', voiced: 1, how: 'Same as "f" but with voice. Indian English often says "w" here. Use teeth on lip, not rounded lips.' },
+  'θ': { n: 'th (thin)', ex: 'think', cons: 1, j: .25, tf: .9, th: .35, tip: 'teeth', lips: 'open', voiced: 0, how: 'Tongue tip lightly between the teeth, blow air out. Do not use a hard "t" or "d" touch behind the teeth.' },
+  'ð': { n: 'th (this)', ex: 'this', cons: 1, j: .25, tf: .9, th: .35, tip: 'teeth', lips: 'open', voiced: 1, how: 'Tongue tip between the teeth like "th", but with voice on. Do not say "d".' },
+  't': { n: 't', ex: 'top', cons: 1, j: .25, tf: .8, th: .7, tip: 'ridge', lips: 'open', voiced: 0, how: 'Tongue tip touches the ridge just behind the upper teeth (not curled back), then release with a puff.' },
+  'd': { n: 'd', ex: 'dog', cons: 1, j: .25, tf: .8, th: .7, tip: 'ridge', lips: 'open', voiced: 1, how: 'Same tongue spot as "t", voice on. Tip stays flat, not curled back.' },
+  'n': { n: 'n', ex: 'no', cons: 1, j: .25, tf: .8, th: .7, tip: 'ridge', lips: 'open', voiced: 1, nasal: 1, how: 'Tongue tip at the ridge, voice on, air through the nose.' },
+  's': { n: 's', ex: 'sun', cons: 1, j: .15, tf: .85, th: .75, tip: 'near', lips: 'spread', voiced: 0, how: 'Tongue tip close to the ridge, narrow channel, hiss. No voice.' },
+  'z': { n: 'z', ex: 'zoo', cons: 1, j: .15, tf: .85, th: .75, tip: 'near', lips: 'spread', voiced: 1, how: 'Same as "s" with voice on, a buzz. Do not replace it with "j".' },
+  'ʃ': { n: 'sh', ex: 'ship', cons: 1, j: .2, l: .5, tf: .65, th: .75, tip: 'near', lips: 'round', voiced: 0, how: 'Pull the tongue back a little, round the lips, soft hush.' },
+  'ʒ': { n: 'zh', ex: 'vision', cons: 1, j: .2, l: .5, tf: .65, th: .75, tip: 'near', lips: 'round', voiced: 1, how: 'Same as "sh" with voice on.' },
+  'h': { n: 'h', ex: 'hat', cons: 1, j: .45, tf: .5, th: .25, lips: 'open', voiced: 0, how: 'Just a breath of air through the open mouth. No tongue touch.' },
+  'l': { n: 'l', ex: 'let', cons: 1, j: .3, tf: .8, th: .7, tip: 'ridge', lips: 'open', voiced: 1, how: 'Tongue tip on the ridge, air flows around the sides.' },
+  'r': { n: 'r', ex: 'red', cons: 1, j: .3, l: .3, tf: .35, th: .7, tip: 'curl', lips: 'round', voiced: 1, how: 'Tongue curls back without touching anything. In English it is a glide, not a roll or a tap.' },
+  'j': { n: 'y', ex: 'yes', cons: 1, j: .2, tf: .9, th: .9, lips: 'spread', voiced: 1, how: 'Start from "ee" and glide quickly into the next vowel.' },
+  'w': { n: 'w', ex: 'we', cons: 1, j: .2, l: .95, tf: .15, th: .9, lips: 'round', voiced: 1, how: 'Round your lips tightly, then open into the vowel. Lips only, teeth do not touch lip.' },
+  'k': { n: 'k', ex: 'cat', cons: 1, j: .3, tf: .08, th: .95, tip: 'back', lips: 'open', voiced: 0, how: 'Back of the tongue lifts to the soft palate, then releases with a puff of air.' },
+  'g': { n: 'g', ex: 'go', cons: 1, j: .3, tf: .08, th: .95, tip: 'back', lips: 'open', voiced: 1, how: 'Same as "k" but with voice on.' },
+  'ŋ': { n: 'ng', ex: 'sing', cons: 1, j: .3, tf: .08, th: .95, tip: 'back', lips: 'open', voiced: 1, nasal: 1, how: 'Back of tongue up, voice on, air through the nose. Do not add a hard "g" at the end.' }
+};
+// symbol shown on a phoneme chip -> an example "as in" word
+function phInfo(key) { return PH[key] || null; }
+
+/* ---------- streaks ---------- */
+function dayKey(d) { const x = d || new Date(); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+function nextStreak(streak, lastDay, today) {
+  if (lastDay === today) return streak || 1;
+  const y = new Date(today + 'T00:00:00'); y.setDate(y.getDate() - 1);
+  return lastDay === dayKey(y) ? (streak || 0) + 1 : 1;
+}
+
+if (typeof module !== 'undefined') module.exports = { norm, toks, canon, sim, align, checkSentence, checkWord, scoreOf, syllables, parseIPA, PH, nextStreak, dayKey };
+
+</script>
+<script>
+'use strict';
+/* ================= helpers ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'on') for (const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn);
+    else if (k === 'text') e.textContent = v;
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  }
+  kids.flat(Infinity).forEach(c => { if (c == null || c === false) return; e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ================= state ================= */
+const KEY = 'sahibolo.v1', WKEY = 'sahibolo.words.v1';
+const AVATARS = [248, 160, 24, 330, 200, 280, 50, 0];
+let state = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })()
+  || { profiles: [], activeId: null, settings: { apiKey: '', model: 'claude-haiku-5-5' } };
+state.settings = Object.assign({ apiKey: '', model: 'claude-haiku-5-5' }, state.settings);
+let wordCache = (() => { try { return JSON.parse(localStorage.getItem(WKEY)) || {}; } catch (e) { return {}; } })();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
+function saveWords() {
+  try {
+    const keys = Object.keys(wordCache);
+    if (keys.length > 300) keys.slice(0, keys.length - 300).forEach(k => delete wordCache[k]);
+    localStorage.setItem(WKEY, JSON.stringify(wordCache));
+  } catch (e) { }
+}
+const prof = () => state.profiles.find(p => p.id === state.activeId) || null;
+function newProfile(name) {
+  const hue = AVATARS[state.profiles.length % AVATARS.length];
+  const p = { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, hue, streak: 0, lastDay: '', sessions: [], words: {}, recent: [] };
+  state.profiles.push(p); state.activeId = p.id; save(); return p;
+}
+const avatarEl = (p, big) => { const a = h('div', { class: 'av' + (big ? ' lg' : ''), 'aria-hidden': 'true', text: (p.name[0] || '?').toUpperCase() }); a.style.background = `hsl(${p.hue} 55% 42%)`; return a; };
+
+/* ================= speech: output ================= */
+let voices = [];
+function loadVoices() { try { voices = speechSynthesis.getVoices() || []; } catch (e) { voices = []; } }
+if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+const vlang = v => (v.lang || '').replace('_', '-').toLowerCase();
+function pickVoice() {
+  return voices.find(v => vlang(v) === 'en-in') || voices.find(v => vlang(v) === 'en-gb') || voices.find(v => vlang(v).startsWith('en')) || null;
+}
+function speak(text, rate) {
+  if (!('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-IN'; const v = pickVoice(); if (v) u.voice = v;
+    u.rate = rate || 1; u.pitch = 1;
+    speechSynthesis.speak(u);
+  } catch (e) { }
+}
+
+/* ================= speech: input ================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SR_ERR = {
+  'not-allowed': 'Microphone is blocked. Allow the mic for this site in your browser settings, then try again.',
+  'service-not-allowed': 'Microphone is blocked. Allow the mic for this site in your browser settings, then try again.',
+  'no-speech': 'I did not hear anything. Tap the mic and speak a little louder.',
+  'audio-capture': 'No microphone found.',
+  'network': 'Speech service needs internet. Check your connection.',
+  'language-not-supported': 'Indian English is not supported on this device.'
+};
+let activeRec = null;
+function listen(handlers) {
+  if (!SR) { handlers.error('unsupported'); return null; }
+  stopListening();
+  const r = new SR();
+  r.lang = 'en-IN'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  const segs = []; let err = null;
+  r.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const res = e.results[i];
+      if (res.isFinal) segs.push(Array.from(res).map(a => ({ t: a.transcript, c: a.confidence })));
+      else interim += res[0].transcript;
+    }
+    if (interim) handlers.interim(interim);
+  };
+  r.onerror = e => { err = e.error; };
+  r.onend = () => {
+    activeRec = null;
+    if (err && err !== 'aborted') return handlers.error(err);
+    if (!segs.length) return handlers.error('no-speech');
+    const alts = segs.length === 1 ? segs[0] : [{ t: segs.map(s => s[0].t).join(' '), c: segs[0][0].c }];
+    handlers.done(alts);
+  };
+  try { r.start(); activeRec = r; handlers.start && handlers.start(); } catch (e) { handlers.error('audio-capture'); }
+  return r;
+}
+function stopListening() { if (activeRec) { try { activeRec.stop(); } catch (e) { } } }
+
+/* ================= Claude (optional) ================= */
+async function claude(system, user, max) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: ctl.signal,
+      headers: { 'content-type': 'application/json', 'x-api-key': state.settings.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: state.settings.model, max_tokens: max || 400, system, messages: [{ role: 'user', content: user }] })
+    });
+    if (!r.ok) throw new Error(r.status === 401 ? 'The API key was rejected. Check it in Settings.' : r.status === 404 ? 'Model name not found. Check it in Settings.' : 'The translation service returned an error (' + r.status + ').');
+    const j = await r.json();
+    return (j.content || []).map(b => b.text || '').join('');
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('The translation service took too long. Try again.');
+    if (e instanceof TypeError) throw new Error('Could not reach the translation service. Check your internet.');
+    throw e;
+  } finally { clearTimeout(t); }
+}
+function parseJSON(t) { const m = t.match(/[\{\[][\s\S]*[\}\]]/); return JSON.parse(m ? m[0] : t); }
+const HINGLISH = /\b(hai|hain|nahi|nahin|kya|mujhe|mera|meri|tum|aap|kal|aaj|jaana|jana|karna|karo|kaise|kyun|kyu|accha|acha|bahut|thoda|abhi|chahiye|raha|rahi|ho|hoga|tha|thi|se|ko|ka|ki|ke|mein|main|hum|yeh|woh|aur|lekin|par|bhi|toh|kuch|sab)\b/i;
+
+async function translate(text) {
+  const looksHinglish = HINGLISH.test(text);
+  if (!state.settings.apiKey) {
+    return { english: text.trim(), notice: looksHinglish ? 'To translate Hinglish, add your Claude API key in Settings. For now your text is used as typed.' : '' };
+  }
+  const sys = 'You turn Hinglish (Hindi in Roman letters, possibly mixed with English) or English into one clear, natural, everyday English sentence or two short ones, as an educated Indian speaker would say it aloud. Keep the meaning, add nothing. If the input is already good English, only fix grammar. Reply with JSON only: {"english":"..."}';
+  const out = await claude(sys, text, 300);
+  const j = parseJSON(out);
+  if (!j || !j.english) throw new Error('Could not read the translation. Try again.');
+  return { english: String(j.english).trim(), notice: '' };
+}
+
+/* ================= word info ================= */
+function withTimeout(p, ms) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]); }
+async function fetchDict(w) {
+  const r = await withTimeout(fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w)), 6000);
+  if (!r.ok) return null;
+  const j = await r.json();
+  for (const e of j) {
+    if (e.phonetic) return { ipa: e.phonetic };
+    for (const p of (e.phonetics || [])) if (p.text) return { ipa: p.text };
+  }
+  return null;
+}
+async function askWord(w) {
+  const sys = 'You are a pronunciation coach for Indian learners of English (Hindi and Hinglish speakers). For the English word given, reply with JSON only: {"ipa":"/.../ with stress mark ˈ","syllables":["..."] (spelling split into syllables),"stress":0 (index of stressed syllable),"respell":"simple Roman respelling with stressed syllable in CAPITALS, e.g. KUM-puh-nee","tip":"one or two short sentences on how to say it, naming the sound Indian speakers most often get wrong in this word and how to fix it","note":"one short sentence on the usual Indian English variation and whether it is acceptable"}. Use British-leaning general English IPA.';
+  const out = await claude(sys, w, 400);
+  return parseJSON(out);
+}
+async function getWordInfo(w) {
+  if (wordCache[w] && (wordCache[w].ipa || wordCache[w].tip)) return wordCache[w];
+  const useAI = !!state.settings.apiKey;
+  const [dict, ai] = await Promise.all([fetchDict(w).catch(() => null), useAI ? askWord(w).catch(() => null) : Promise.resolve(null)]);
+  const info = {
+    ipa: (dict && dict.ipa) || (ai && ai.ipa) || '',
+    syl: (ai && Array.isArray(ai.syllables) && ai.syllables.length ? ai.syllables.map(String) : null),
+    stress: ai && Number.isInteger(ai.stress) ? ai.stress : null,
+    respell: ai && ai.respell ? String(ai.respell) : '',
+    tip: ai && ai.tip ? String(ai.tip) : '',
+    note: ai && ai.note ? String(ai.note) : ''
+  };
+  if (info.ipa || info.tip) { wordCache[w] = info; saveWords(); }
+  return info;
+}
+
+/* ================= mouth diagram ================= */
+const REST = { j: .25, l: 0, tf: .5, th: .3, tx: 120, ty: 90, cx: 0, cy: 0, co: 0, lc: 0, lt: 0, nasal: 0, voiced: 0, tt: 0 };
+function resolvePose(k) {
+  const e = PH[k]; if (!e) return { ...REST };
+  const j = e.j, tf = e.tf, th = e.th, l = e.l || 0;
+  const hx = 60 + tf * 65, fy = 92 + j * 30, pal = 38 + (hx < 100 ? (100 - hx) * .25 : (hx - 100) * .35);
+  const hy = lerp(fy - 8, pal + 6, th);
+  let tx = Math.min(hx + 30, 150), ty = Math.min(fy - 6, hy + 14), cx = 0, cy = 0, co = 0;
+  if (e.tip === 'teeth') { tx = 160; ty = 77; }
+  else if (e.tip === 'ridge') { tx = 146; ty = 57; cx = 146; cy = 55; co = 1; }
+  else if (e.tip === 'near') { tx = 146; ty = 63; }
+  else if (e.tip === 'curl') { tx = 112; ty = 52; }
+  else if (e.tip === 'back') { tx = hx + 22; ty = fy - 6; cx = hx; cy = pal + 2; co = 1; }
+  return { j, l, tf, th, tx, ty, cx, cy, co, lc: e.lips === 'closed' ? 1 : 0, lt: e.lips === 'teeth' ? 1 : 0, nasal: e.nasal ? 1 : 0, voiced: e.voiced ? 1 : 0, tt: e.tip === 'teeth' ? 1 : 0 };
+}
+function smoothClosed(pts) {
+  const n = pts.length; let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' +
+      (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+  }
+  return d + 'Z';
+}
+function mouthSVG(P) {
+  const fy = 92 + P.j * 30, hx = 60 + P.tf * 65;
+  const pal = 38 + (hx < 100 ? (100 - hx) * .25 : (hx - 100) * .35);
+  const hy = lerp(fy - 8, pal + 6, P.th);
+  const tx = P.tx, ty = P.ty;
+  const tongue = smoothClosed([[44, fy + 10], [46, hy + 20], [hx - 24, hy + 3], [hx, hy], [(hx + tx) / 2, (hy + ty) / 2 - 1], [tx, ty], [tx - 4, ty + 7], [tx - 16, Math.min(ty + 14, fy - 1)], [110, fy + 3], [75, fy + 8]]);
+  const pr = P.l * 8;
+  const ubOpen = 66 + P.l * 5, ub = lerp(ubOpen, 73, P.lc);
+  let lowOpen = fy - 6 - P.l * 6;
+  let low = lowOpen * (1 - P.lc - P.lt) + 73 * P.lc + 66 * P.lt;
+  low = Math.max(low, ub + 1);
+  const f = n => n.toFixed(1);
+  return '<svg viewBox="0 0 190 170" role="img" aria-label="Side view of the mouth showing tongue and lip position">' +
+    '<rect class="m-cav" x="0" y="0" width="190" height="170"/>' +
+    '<path class="m-tongue" d="' + tongue + '"/>' +
+    '<path class="m-face" d="M0 0 H190 V44 H176 V52 L162 54 L150 54 C138 44 112 33 88 34 C64 35 50 44 42 58 L0 64 Z"/>' +
+    '<path class="m-face" d="M0 ' + f(fy + 16) + ' L60 ' + f(fy + 12) + ' L150 ' + f(fy + 2) + ' L190 ' + f(fy + 4) + ' V170 H0 Z"/>' +
+    '<rect class="m-teeth" x="150" y="52" width="12" height="16" rx="3"/>' +
+    '<rect class="m-teeth" x="150" y="' + f(fy - 11) + '" width="12" height="13" rx="3"/>' +
+    '<ellipse class="m-tongue" style="opacity:' + f(P.tt) + '" cx="157" cy="' + f((52 + fy - 11) / 2 + 8) + '" rx="9" ry="4.5"/>' +
+    '<rect class="m-lip" x="' + f(158 + pr) + '" y="34" width="26" height="' + f(Math.max(ub - 34 + 3, 6)) + '" rx="9"/>' +
+    '<rect class="m-lip" x="' + f(158 + pr) + '" y="' + f(low - 3) + '" width="26" height="' + f(Math.max(fy + 28 - low + 3, 8)) + '" rx="9"/>' +
+    '<path class="m-air" style="opacity:' + f(P.nasal) + '" d="M150 24 C110 14 70 14 40 30"/>' +
+    '<path class="m-voice" style="opacity:' + f(P.voiced) + '" d="M8 ' + f(fy + 52) + ' q5 -8 10 0 t10 0 t10 0 t10 0"/>' +
+    '<circle class="m-hit" style="opacity:' + f(P.co) + '" cx="' + f(P.cx) + '" cy="' + f(P.cy) + '" r="4.5"/>' +
+    '<text class="m-txt" x="6" y="14">throat</text><text class="m-txt" x="146" y="14">lips</text>' +
+    '</svg>';
+}
+let mouthState = { cur: { ...REST }, raf: 0 };
+function drawMouth(box, P) { box.innerHTML = mouthSVG(P); }
+function tweenTo(box, target, ms) {
+  return new Promise(res => {
+    cancelAnimationFrame(mouthState.raf);
+    const from = { ...mouthState.cur }, t0 = performance.now();
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = now => {
+      const t = reduce ? 1 : Math.min(1, (now - t0) / ms), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const P = {}; for (const k in target) P[k] = lerp(from[k], target[k], e);
+      mouthState.cur = P; drawMouth(box, P);
+      if (t < 1) mouthState.raf = requestAnimationFrame(step); else res();
+    };
+    mouthState.raf = requestAnimationFrame(step);
+  });
+}
+
+/* ================= view switching ================= */
+let view = 'practice';
+function show(v) {
+  view = v;
+  for (const id of ['practice', 'progress', 'profiles']) $('#v-' + id).classList.toggle('hidden', id !== v);
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.v === v)));
+  if (v === 'progress') renderProgress();
+  if (v === 'profiles') renderProfiles();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => show(t.dataset.v)));
+
+function renderTop() {
+  const p = prof(); const b = $('#whoBtn'); b.replaceChildren();
+  if (p) { b.append(avatarEl(p), h('span', { text: p.name, style: 'font-weight:600;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' })); }
+  else b.append(h('span', { text: 'Add profile', style: 'padding-left:10px;font-weight:600' }));
+}
+$('#whoBtn').addEventListener('click', () => show('profiles'));
+
+/* ================= practice ================= */
+let cur = null; // {hinglish, english}
+let lastResult = null;
+
+function renderSentence(words) {
+  const box = $('#sentence'); box.replaceChildren();
+  const toks = norm(cur.english).split(' ').filter(Boolean);
+  const disp = cur.english.trim().split(/\s+/);
+  // show the original spelling and punctuation, matched to normalised tokens by order
+  const statusByTok = {};
+  if (words) words.forEach((w, i) => { statusByTok[i] = w; });
+  let ti = 0;
+  disp.forEach(raw => {
+    const parts = toks.length ? norm(raw).split(' ').filter(Boolean) : [];
+    const first = parts.length ? ti : -1;
+    ti += parts.length;
+    const st = first >= 0 && words ? (words[first] ? words[first].status : '') : '';
+    const clean = (parts[0] || raw).replace(/^'+|'+$/g, '');
+    const b = h('button', { class: 'w ' + st, role: 'listitem', on: { click: () => parts.length && openWord(clean, { fromSentence: true }) } }, raw);
+    box.append(b);
+  });
+  $('#legend').hidden = !words;
+}
+
+function showPractice(entry, remember) {
+  cur = entry; lastResult = null;
+  $('#practice').classList.remove('hidden');
+  $('#report').replaceChildren();
+  $('#live').textContent = '';
+  setMic(false, 'Tap the mic and say the whole sentence');
+  renderSentence(null);
+  if (remember) addRecent(entry);
+  renderRecent();
+}
+function addRecent(e) {
+  const p = prof(); if (!p) return;
+  p.recent = [{ hinglish: e.hinglish, english: e.english, t: Date.now() }].concat(p.recent.filter(r => r.english !== e.english)).slice(0, 12);
+  save();
+}
+function renderRecent() {
+  const p = prof(); const box = $('#recent'); box.replaceChildren();
+  const list = p ? p.recent : [];
+  $('#recentCard').classList.toggle('hidden', !list.length);
+  list.forEach(r => box.append(h('button', { on: { click: () => { $('#src').value = r.hinglish; showPractice({ hinglish: r.hinglish, english: r.english }, true); window.scrollTo({ top: 0, behavior: 'smooth' }); } } },
+    h('div', { style: 'font-weight:600', text: r.english }),
+    r.hinglish && r.hinglish !== r.english ? h('div', { class: 'small muted', text: r.hinglish }) : null)));
+}
+
+function setNote(msg, err) {
+  const n = $('#note'); n.textContent = msg || ''; n.classList.toggle('hidden', !msg); n.classList.toggle('err', !!err);
+}
+$('#goBtn').addEventListener('click', async () => {
+  const text = $('#src').value.trim();
+  if (!text) { setNote('Type a sentence first, in Hinglish or English.', false); $('#src').focus(); return; }
+  if (!prof()) { setNote('Add a profile first so your progress is saved.', false); show('profiles'); return; }
+  const btn = $('#goBtn'); btn.disabled = true; btn.replaceChildren(h('span', { class: 'spin' }), 'Translating…'); setNote('');
+  let res;
+  try { res = await translate(text); }
+  catch (e) { setNote(e.message + ' Your text is used as typed.', true); res = { english: text, notice: '' }; }
+  btn.disabled = false; btn.textContent = 'Translate to English';
+  if (res.notice) setNote(res.notice, false);
+  showPractice({ hinglish: text, english: res.english }, true);
+  speak(res.english, 1);
+});
+$('#clearBtn').addEventListener('click', () => { $('#src').value = ''; setNote(''); $('#src').focus(); });
+$('#src').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('#goBtn').click(); });
+$('#listenBtn').addEventListener('click', () => cur && speak(cur.english, 1));
+$('#slowBtn').addEventListener('click', () => cur && speak(cur.english, .6));
+$('#editBtn').addEventListener('click', () => { if (!cur) return; $('#src').value = cur.english; $('#src').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+function setMic(on, status) {
+  const m = $('#mic'); m.classList.toggle('on', on); m.setAttribute('aria-label', on ? 'Stop' : 'Start speaking');
+  const ms = $('#micStatus'); ms.replaceChildren();
+  if (on) ms.append(h('span', { class: 'wave', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), ' ');
+  ms.append(status || '');
+}
+$('#mic').addEventListener('click', () => {
+  if (!cur) return;
+  if (activeRec) { stopListening(); return; }
+  try { speechSynthesis.cancel(); } catch (e) { }
+  $('#report').replaceChildren(); $('#live').textContent = '';
+  listen({
+    start: () => setMic(true, 'Listening… tap to stop'),
+    interim: t => { $('#live').textContent = t; },
+    done: alts => { setMic(false, 'Tap the mic to try again'); $('#live').textContent = ''; onSentenceResult(alts); },
+    error: e => {
+      setMic(false, 'Tap the mic and say the whole sentence'); $('#live').textContent = '';
+      $('#report').replaceChildren(h('div', { class: 'notice err', text: e === 'unsupported' ? 'This browser cannot check speech. Use Chrome on Android or desktop.' : (SR_ERR[e] || 'Speech check failed (' + e + '). Try again.') }));
+    }
+  });
+});
+
+function recordWords(words, session) {
+  const p = prof(); if (!p) return;
+  words.forEach(w => {
+    const s = p.words[w.w] || (p.words[w.w] = { ok: 0, near: 0, bad: 0 });
+    if (w.status === 'ok') s.ok++; else if (w.status === 'close') s.near++; else s.bad++;
+  });
+  if (session) {
+    p.sessions.push(session); if (p.sessions.length > 200) p.sessions.shift();
+    const today = dayKey(); p.streak = nextStreak(p.streak, p.lastDay, today); p.lastDay = today;
+  }
+  save(); renderTop();
+}
+
+function onSentenceResult(alts) {
+  const r = checkSentence(cur.english, alts); lastResult = r;
+  renderSentence(r.words);
+  recordWords(r.words, { t: Date.now(), english: cur.english, score: r.score, n: r.words.length });
+  const rep = $('#report'); rep.replaceChildren();
+  const bad = r.words.filter(w => w.status !== 'ok');
+  const col = r.score >= 85 ? 'var(--ok)' : r.score >= 60 ? 'var(--near)' : 'var(--bad)';
+  const C = 2 * Math.PI * 34, off = C * (1 - r.score / 100);
+  const ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  ring.setAttribute('viewBox', '0 0 84 84'); ring.setAttribute('class', 'ring'); ring.setAttribute('role', 'img'); ring.setAttribute('aria-label', 'Score ' + r.score + ' percent');
+  ring.innerHTML = '<circle cx="42" cy="42" r="34" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="42" cy="42" r="34" fill="none" stroke="' + col + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 42 42)"/><text x="42" y="50" text-anchor="middle">' + r.score + '</text>';
+  const head = r.score >= 95 ? 'Excellent. Every word was clear.' : r.score >= 80 ? 'Good. ' + bad.length + (bad.length === 1 ? ' word' : ' words') + ' to polish.' : r.score >= 50 ? bad.length + ' words need work. Tap them to learn the sound.' : 'Let us go word by word. Tap a red word to start.';
+  rep.append(h('div', { class: 'score' }, ring, h('div', null, h('b', { style: 'font:700 20px var(--display)', text: head }), h('div', { class: 'small muted', text: 'We heard: “' + r.heard + '”' }))));
+  if (r.extras.length) rep.append(h('div', { class: 'small muted', style: 'margin-top:8px', text: 'Extra words heard: ' + r.extras.join(', ') }));
+  if (alts.length && alts[0].c && alts[0].c < 0.6) rep.append(h('div', { class: 'notice', style: 'margin-top:10px', text: 'The microphone was not very sure about this one. Try again in a quieter place, closer to the phone.' }));
+  bad.forEach(w => {
+    rep.append(h('div', { class: 'issue' },
+      h('div', { class: 't' }, h('b', { text: w.w }), ' ', h('span', { class: 'badge ' + w.status, text: w.status === 'close' ? 'Almost' : w.status === 'missed' ? 'Missed' : 'Not clear' }),
+        h('div', { class: 'small muted', text: w.status === 'missed' ? 'We did not hear this word.' : w.alt ? 'Recognised, but not with confidence.' : 'We heard “' + w.heard + '”.' })),
+      h('button', { class: 'btn sm', on: { click: () => openWord(w.w, { queue: bad.map(x => x.w) }) } }, 'Fix it')));
+  });
+  const acts = h('div', { class: 'row', style: 'margin-top:12px' });
+  if (bad.length) acts.append(h('button', { class: 'btn primary', on: { click: () => openWord(bad[0].w, { queue: bad.map(x => x.w) }) } }, 'Practise problem words'));
+  acts.append(h('button', { class: 'btn', on: { click: () => $('#mic').click() } }, 'Say it again'));
+  rep.append(acts);
+  rep.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+/* ================= word sheet ================= */
+let sheetCtx = null;
+function closeSheet() { stopListening(); try { speechSynthesis.cancel(); } catch (e) { } cancelAnimationFrame(mouthState.raf); $('#scrim').classList.add('hidden'); sheetCtx = null; document.body.style.overflow = ''; }
+$('#scrim').addEventListener('click', e => { if (e.target.id === 'scrim') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#scrim').classList.contains('hidden')) closeSheet(); });
+function openSheet(nodes) {
+  const s = $('#sheet'); s.replaceChildren(h('div', { class: 'grab' }), ...nodes);
+  $('#scrim').classList.remove('hidden'); document.body.style.overflow = 'hidden'; s.scrollTop = 0;
+}
+
+async function openWord(word, opts) {
+  opts = opts || {}; word = word.toLowerCase();
+  const ctx = sheetCtx = { word, opts, info: null, sel: -1, token: Math.random() };
+  const sylFallback = syllables(word);
+  const ipaEl = h('div', { class: 'ipa' }, h('span', { class: 'spin' }), 'Loading sounds…');
+  const sylEl = h('div', { class: 'syl', 'aria-label': 'Syllables' }, sylFallback.map(s => h('span', { text: s })));
+  const respellEl = h('div', { class: 'small muted' });
+  const soundsEl = h('div', { class: 'sounds' });
+  const mouthBox = h('div', { class: 'mouth', 'aria-live': 'off' });
+  const howEl = h('div', { class: 'how hidden' });
+  const tipEl = h('div', { class: 'how hidden' });
+  const watchBtn = h('button', { class: 'btn sm hidden' }, 'Watch the mouth');
+  const drillRes = h('div');
+  const micBtn = h('button', { class: 'btn primary' }, 'Say “' + word + '”');
+  mouthState.cur = { ...REST }; drawMouth(mouthBox, REST);
+
+  const head = h('div', { class: 'sheet-head' }, h('div', { style: 'flex:1;min-width:0' }, h('div', { class: 'big', text: word }), ipaEl, respellEl),
+    h('button', { class: 'icon-btn', 'aria-label': 'Close', on: { click: closeSheet } }, '✕'));
+  const play = h('div', { class: 'row' }, h('button', { class: 'btn', on: { click: () => speak(word, 1) } }, 'Listen'), h('button', { class: 'btn', on: { click: () => speak(word, .5) } }, 'Slowly'));
+  const nodes = [head, play, h('div', { class: 'label' }, 'Syllables'), sylEl, h('div', { class: 'label hidden', id: 'sndLabel' }, 'Sounds (tap one to see the mouth)'), soundsEl, mouthBox, watchBtn, howEl, tipEl, h('div', { class: 'label' }, 'Your turn'), micBtn, drillRes];
+  if (opts.queue && opts.queue.length > 1) {
+    const i = opts.queue.indexOf(word);
+    const next = opts.queue[(i + 1) % opts.queue.length];
+    nodes.push(h('button', { class: 'btn ghost', on: { click: () => openWord(next, opts) } }, 'Next problem word: ' + next));
+  }
+  openSheet(nodes);
+
+  micBtn.addEventListener('click', () => {
+    if (activeRec) { stopListening(); return; }
+    try { speechSynthesis.cancel(); } catch (e) { }
+    drillRes.replaceChildren();
+    listen({
+      start: () => { micBtn.classList.add('danger'); micBtn.replaceChildren(h('span', { class: 'wave' }, h('i'), h('i'), h('i'), h('i')), 'Listening… tap to stop'); },
+      interim: () => { },
+      done: alts => {
+        resetMic(); const r = checkWord(word, alts);
+        const p = prof(); if (p) { const s = p.words[word] || (p.words[word] = { ok: 0, near: 0, bad: 0 }); if (r.status === 'perfect') s.ok++; else if (r.status === 'almost') s.near++; else s.bad++; save(); }
+        const msg = r.status === 'perfect' ? 'Clear. We heard “' + r.heard + '”.' : r.status === 'almost' ? 'Almost. We heard “' + r.heard + '”. Listen once more and try again.' : 'We heard “' + (r.heard || '…') + '”. Listen, watch the mouth, and try again.';
+        drillRes.replaceChildren(h('div', { class: 'result ' + r.status, role: 'status', text: msg }));
+      },
+      error: e => { resetMic(); drillRes.replaceChildren(h('div', { class: 'result wrong', text: e === 'unsupported' ? 'This browser cannot check speech. Use Chrome on Android or desktop.' : (SR_ERR[e] || 'Speech check failed (' + e + ').') })); }
+    });
+  });
+  function resetMic() { micBtn.classList.remove('danger'); micBtn.textContent = 'Say “' + word + '”'; }
+
+  let info = null;
+  try { info = await getWordInfo(word); } catch (e) { info = null; }
+  if (sheetCtx !== ctx) return;
+  ctx.info = info;
+  const parsed = info && info.ipa ? parseIPA(info.ipa) : null;
+  // IPA line
+  ipaEl.replaceChildren(info && info.ipa ? info.ipa : (state.settings.apiKey ? 'Sounds not found for this word.' : 'Add your Claude API key in Settings for sounds and tips.'));
+  // syllables
+  const syl = info && info.syl ? info.syl : sylFallback;
+  let stress = info && info.stress != null ? info.stress : (parsed && parsed.stressIndex != null ? parsed.stressIndex : null);
+  if (parsed && parsed.stressIndex != null && info && !info.syl) stress = parsed.stressIndex;
+  sylEl.replaceChildren(...syl.map((s, i) => h('span', { class: i === stress && syl.length > 1 ? 'str' : '', text: s })));
+  if (syl.length > 1 && stress != null) sylEl.append(h('span', { class: 'small muted', style: 'padding:0 6px;background:none', text: 'Stress on “' + syl[Math.min(stress, syl.length - 1)] + '”' }));
+  if (info && info.respell) respellEl.textContent = 'Say it like: ' + info.respell;
+  // sounds
+  if (parsed && parsed.tokens.length) {
+    $('#sndLabel').classList.remove('hidden');
+    const btns = parsed.tokens.map((t, i) => {
+      const b = h('button', { class: 'snd', 'aria-pressed': 'false', on: { click: () => selectSound(i) } }, t.sym);
+      soundsEl.append(b); return b;
+    });
+    watchBtn.classList.remove('hidden');
+    const caption = t => {
+      const first = PH[t.steps[0]]; if (!first) return;
+      howEl.classList.remove('hidden'); howEl.replaceChildren();
+      if (t.steps.length > 1) {
+        const a = PH[t.steps[0]], b = PH[t.steps[1]];
+        howEl.append(h('b', { text: t.sym }), ' glides from ', h('b', { text: t.steps[0] }), a ? ' (' + a.ex + ')' : '', ' to ', h('b', { text: t.steps[1] }), b ? ' (' + b.ex + ')' : '', '. ', h('div', { class: 'small', style: 'margin-top:6px', text: first.how }));
+      } else {
+        howEl.append(h('b', { text: t.sym }), ' as in “', first.ex, '”', h('div', { class: 'small', style: 'margin-top:6px', text: first.how }));
+        const tags = h('div', { class: 'tags' });
+        if (first.cons) tags.append(h('span', { text: first.voiced ? 'voice on' : 'voice off' }));
+        if (first.nasal) tags.append(h('span', { text: 'air through nose' }));
+        if (first.cons) tags.append(h('span', { text: 'consonant' })); else tags.append(h('span', { text: 'vowel' }));
+        howEl.append(tags);
+      }
+    };
+    const selectSound = async i => {
+      ctx.sel = i; btns.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      const t = parsed.tokens[i]; caption(t);
+      for (const k of t.steps) { if (sheetCtx !== ctx) return; await tweenTo(mouthBox, resolvePose(k), 320); if (t.steps.length > 1) await new Promise(r => setTimeout(r, 250)); }
+    };
+    let watching = false;
+    watchBtn.addEventListener('click', async () => {
+      if (watching) return; watching = true; speak(word, .6);
+      for (let i = 0; i < parsed.tokens.length; i++) { if (sheetCtx !== ctx) break; await selectSound(i); await new Promise(r => setTimeout(r, 380)); }
+      watching = false;
+    });
+  }
+  if (info && (info.tip || info.note)) {
+    tipEl.classList.remove('hidden'); tipEl.replaceChildren(h('b', { text: 'How to fix it' }), info.tip ? h('div', { text: info.tip }) : null, info.note ? h('div', { class: 'small muted', style: 'margin-top:6px', text: 'Indian English: ' + info.note }) : null);
+  }
+}
+
+/* ================= progress ================= */
+function renderProgress() {
+  const box = $('#v-progress'); box.replaceChildren();
+  const p = prof();
+  if (!p) { box.append(h('div', { class: 'card' }, h('h2', { text: 'No profile yet' }), h('div', { class: 'muted', text: 'Add a profile to start tracking progress.' }), h('button', { class: 'btn primary', on: { click: () => show('profiles') } }, 'Add a profile'))); return; }
+  const S = p.sessions, last10 = S.slice(-10), avg = last10.length ? Math.round(last10.reduce((a, s) => a + s.score, 0) / last10.length) : null;
+  const streak = p.lastDay === dayKey() || p.lastDay === dayKey(new Date(Date.now() - 864e5)) ? p.streak : 0;
+  box.append(h('div', { class: 'card' }, h('h2', { text: p.name + '’s progress' }),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('b', { text: S.length }), h('span', { text: 'sessions' })),
+      h('div', { class: 'stat' }, h('b', { text: avg == null ? '–' : avg + '%' }), h('span', { text: 'last 10 avg' })),
+      h('div', { class: 'stat' }, h('b', { text: streak }), h('span', { text: streak === 1 ? 'day streak' : 'day streak' })))));
+  const chart = h('div', { class: 'card', style: 'margin-top:14px' }, h('div', { class: 'label' }, 'Score per session (latest 14)'));
+  if (!S.length) chart.append(h('div', { class: 'muted', text: 'Your first session will show up here.' }));
+  else { const bars = h('div', { class: 'bars', role: 'img', 'aria-label': 'Bar chart of recent session scores' }); S.slice(-14).forEach(s => { const b = h('div', { class: 'bar ' + (s.score >= 80 ? 'good' : s.score >= 55 ? 'mid' : 'low'), style: 'height:' + Math.max(s.score, 4) + '%' }, h('span', { text: s.score })); bars.append(b); }); chart.append(bars); }
+  box.append(chart);
+  const tw = Object.entries(p.words).map(([w, s]) => ({ w, s, score: s.bad + s.near * .5 })).filter(x => x.score > 0).sort((a, b) => b.score - a.score || b.s.bad - a.s.bad).slice(0, 10);
+  const wc = h('div', { class: 'card', style: 'margin-top:14px' }, h('div', { class: 'label' }, 'Words to work on'));
+  if (!tw.length) wc.append(h('div', { class: 'muted', text: 'Nothing yet. Words you miss will appear here.' }));
+  tw.forEach(x => wc.append(h('button', { class: 'tw', on: { click: () => openWord(x.w, { queue: tw.map(y => y.w) }) } }, h('b', { text: x.w }), h('span', { class: 'small muted', text: x.s.bad + ' missed · ' + x.s.near + ' almost · ' + x.s.ok + ' clear' }))));
+  box.append(wc);
+}
+
+/* ================= profiles ================= */
+function renderProfiles() {
+  const box = $('#v-profiles'); box.replaceChildren();
+  const card = h('div', { class: 'card' }, h('h2', { text: state.profiles.length ? 'Who is practising?' : 'Create your first profile' }));
+  state.profiles.forEach(p => {
+    let armed = false;
+    const del = h('button', { class: 'btn sm danger', 'aria-label': 'Delete ' + p.name }, 'Delete');
+    del.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!armed) { armed = true; del.textContent = 'Tap again to delete'; setTimeout(() => { armed = false; del.textContent = 'Delete'; }, 3000); return; }
+      state.profiles = state.profiles.filter(x => x.id !== p.id);
+      if (state.activeId === p.id) state.activeId = state.profiles[0] ? state.profiles[0].id : null;
+      save(); renderTop(); renderProfiles(); renderRecent(); if (!state.activeId) $('#practice').classList.add('hidden');
+    });
+    const row = h('div', { class: 'prof', role: 'button', tabindex: '0', 'aria-current': String(p.id === state.activeId) },
+      avatarEl(p, true), h('div', { class: 't' }, h('b', { text: p.name }), h('span', { class: 'small muted', text: p.sessions.length + ' sessions' + (p.streak && (p.lastDay === dayKey() || p.lastDay === dayKey(new Date(Date.now() - 864e5))) ? ' · ' + p.streak + '-day streak' : '') })), del);
+    const pick = () => { state.activeId = p.id; save(); renderTop(); renderRecent(); $('#practice').classList.add('hidden'); cur = null; show('practice'); };
+    row.addEventListener('click', pick); row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    card.append(row);
+  });
+  if (state.profiles.length < 8) {
+    const inp = h('input', { type: 'text', id: 'newName', placeholder: 'Name, e.g. Riya', maxlength: '20', autocomplete: 'off', 'aria-label': 'New profile name' });
+    const add = () => { const n = inp.value.trim(); if (!n) { inp.focus(); return; } newProfile(n); renderTop(); renderRecent(); show('practice'); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+    card.append(h('div', { class: 'label', style: 'margin-top:6px' }, 'Add a profile'), h('div', { class: 'row', style: 'flex-wrap:nowrap' }, inp, h('button', { class: 'btn primary', on: { click: add } }, 'Add')));
+  }
+  card.append(h('div', { class: 'small muted', text: 'Profiles and progress are saved on this device only.' }));
+  box.append(card);
+}
+
+/* ================= settings ================= */
+$('#setBtn').addEventListener('click', () => {
+  const key = h('input', { type: 'password', id: 'apiKey', value: state.settings.apiKey, placeholder: 'sk-ant-…', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Claude API key' });
+  const model = h('input', { type: 'text', id: 'model', value: state.settings.model, spellcheck: 'false', 'aria-label': 'Model name' });
+  const v = pickVoice();
+  const vtxt = !('speechSynthesis' in window) ? 'This browser cannot speak.' : v ? 'Voice: ' + v.name + ' (' + v.lang + ')' + (vlang(v) === 'en-in' ? '' : '. No Indian English voice found on this device; install one in your phone’s text-to-speech settings.') : 'No English voice found on this device.';
+  const msg = h('div', { class: 'small muted' });
+  openSheet([
+    h('div', { class: 'sheet-head' }, h('h2', { style: 'flex:1', text: 'Settings' }), h('button', { class: 'icon-btn', 'aria-label': 'Close', on: { click: closeSheet } }, '✕')),
+    h('div', { class: 'label' }, 'Claude API key (optional)'), key,
+    h('div', { class: 'small muted', text: 'Needed to translate Hinglish and to get personal tips. Without it, English text still works. The key stays on this device and is sent only to api.anthropic.com.' }),
+    h('div', { class: 'label' }, 'Model'), model,
+    h('div', { class: 'small muted', text: vtxt }),
+    h('div', { class: 'small muted', text: 'Speech recognition language: Indian English (en-IN).' }),
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', on: { click: () => { state.settings.apiKey = key.value.trim(); state.settings.model = model.value.trim() || 'claude-haiku-5-5'; save(); wordCache = {}; saveWords(); msg.textContent = 'Saved.'; } } }, 'Save'),
+      h('button', { class: 'btn', on: { click: () => speak('Hello, this is a test of the Indian English voice.', 1) } }, 'Test voice')), msg
+  ]);
+});
+
+/* ================= init ================= */
+function init() {
+  if (!SR) $('#unsupported').classList.remove('hidden');
+  renderTop(); renderRecent();
+  if (!state.profiles.length) show('profiles'); else show('practice');
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
+}
+init();
+
+</script>
+</body>
+</html>

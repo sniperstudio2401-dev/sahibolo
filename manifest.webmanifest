@@ -1,0 +1,16 @@
+{
+  "name": "Sahi Bolo",
+  "short_name": "Sahi Bolo",
+  "description": "Practise English pronunciation in Indian English. Type in Hinglish or English, speak, and fix each word.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f4fa",
+  "theme_color": "#2f3fb5",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
